@@ -1,0 +1,16 @@
+rat_name,group,condition,RMS,RMS SD,Noise (MAD),Noise SD,SNR,SNR SD,folder_name,bad_channels
+8ЭМ,old,2,,,,,,,,
+10ЭМ,old,2,,,,,,,,
+13ЭМ,old,2,,,,,,,,
+Газан,new,1,,,,,,,setup415_v2510/2026-09-21_12-41-10,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Газан,new,2,,,,,,,setup415_v2510/2026-09-21_13-03-43,"CH6, CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Газан,new,3,,,,,,,setup415_v2510/2026-09-21_13-41-41,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Газан,new,4,,,,,,,setup415_v2510/2026-09-21_13-25-45,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Савелий,new,1,,,,,,,setup415_v2510/2026-09-21_14-12-59,"CH4, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Савелий,new,2,,,,,,,setup415_v2510/2026-09-21_14-25-18,"CH4, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Савелий,new,3,,,,,,,setup415_v2510/2026-09-21_14-56-28,"CH4, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Савелий,new,4,,,,,,,setup415_v2510/2026-09-21_14-43-50,"CH4, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Тарталья,new,1,,,,,,,setup415_v2510/2026-09-21_15-30-02,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Тарталья,new,2,,,,,,,setup415_v2510/2026-09-21_15-43-50,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Тарталья,new,3,,,,,,,setup415_v2510/2026-09-21_16-25-53,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"
+Тарталья,new,4,,,,,,,setup415_v2510/2026-09-21_16-09-47,"CH7, CH9, CH10, CH11, CH12, CH13, CH14, CH15, CH16, CH17"

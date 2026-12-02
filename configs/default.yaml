@@ -1,0 +1,30 @@
+s3:
+  # Endpoint and bucket come from the environment (.env), not from git.
+  endpoint_url: ""
+  bucket: ""
+  prefix: setup415_v2510/
+
+paths:
+  catalogs: data/catalogs
+  cache: data/cache
+  outputs: outputs
+
+recording:
+  sampling_freq: 30000
+  # Intan scale: 0.195 µV/bit, converted to volts
+  data_normalizer: 1.95e-7
+  record_node_glob: "Record Node *"
+  recording_number: 1
+
+channels:
+  target_lfp: ["CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8"]
+  always_unused: ["CH9", "CH10", "CH11", "CH12", "CH13", "CH14", "CH15", "CH16", "CH17"]
+
+bands:
+  delta: [1, 4]
+  theta: [4, 8]
+  alpha: [8, 13]
+  beta: [13, 30]
+  gamma: [30, 100]
+
+notch_freqs: [50, 60, 100, 120, 150, 180, 200, 240, 250]

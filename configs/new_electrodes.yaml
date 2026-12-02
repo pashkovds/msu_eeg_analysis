@@ -1,0 +1,11 @@
+# Graphene (new) vs old electrode plates.
+# Source: old_version/code/new_electrodes.ipynb
+analysis: new_electrodes
+catalog: data/catalogs/new_electrodes.csv
+target_rats: [Газан, Савелий, Тарталья]
+target_channels: ["CH1", "CH2", "CH3", "CH4", "CH5", "CH6", "CH7", "CH8"]
+mua_band: [300, 6000]
+noise_band_low: 6500
+# high cutoff is Nyquist - 100 Hz
+nyquist_margin: 100
+data_normalizer: 1.95e-7

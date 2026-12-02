@@ -1,0 +1,18 @@
+# Young vs old male rats, day 1 vs day 28.
+# Source: old_version/code/Y_n_o_electro_new.ipynb (diploma draft).
+# The original notebook mixed several incompatible pipelines;
+# this config uses the cleaner LFP version (pipeline 2).
+analysis: age_groups
+catalog: data/catalogs/age_groups.csv
+resample_hz: 500
+lfp_band: [0.1, 200]
+notch_freqs: [50, 60, 100, 120, 150, 180]
+psd:
+  method: multitaper
+  fmin: 1
+  fmax: 45
+  adaptive: false
+normalize_psd: true
+apply_car: true
+# Diploma used 1e-6/20 instead of the Intan 0.195 scale.
+data_normalizer: 5.0e-8
