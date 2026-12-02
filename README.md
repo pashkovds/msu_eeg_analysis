@@ -1,91 +1,95 @@
-# Анализ крысиных LFP / EEG
+# Rat LFP / EEG Analysis
 
-Проект считает спектральные и амплитудные характеристики локальных полевых потенциалов (LFP) с 16-канальных кортикальных площадок у крыс. Сырые записи — сессии Open Ephys (30 кГц), список того, что обрабатывать, — Excel-каталоги: какая крыса, какой день, какие каналы уже признаны плохими.
+## About
 
-Раньше каждый расчёт жил в отдельном Jupyter-ноутбуке и запускался на одну сессию руками. Сейчас это один пакет: одна команда проходит **все строки каталога**, скачивает запись при необходимости, считает метрики и складывает таблицу плюс графики.
+This project computes spectral and amplitude characteristics of local field potentials (LFPs) recorded from 16-channel cortical electrode arrays in rats. Raw data are Open Ephys sessions sampled at 30 kHz. Excel catalogs specify which recordings to process, including the animal, recording day, and channels already identified as bad.
 
-Исходные ноутбуки оставлены в `old_version/` как архив. Для новой обработки их запускать не нужно.
+Previously, each analysis lived in a separate Jupyter notebook and had to be run manually for a single session. The project is now a single package: one command processes **every catalog row**, downloads recordings as needed, computes metrics, and saves a results table and plots.
 
-## Зачем три анализа
+The original notebooks are preserved in `old_version/` as an archive. They are not needed for new analyses.
 
-Записи сделаны на одной установке (`setup415_v2510`), но отвечают на разные вопросы.
+This work was funded by the Institute for Artificial Intelligence at Lomonosov Moscow State University within the “Development of Invasive Brain–Computer Interfaces” research group.
 
-### 1. Новые графеновые электроды
+## Why Three Analyses?
 
-Сравнение новых пластин (крысы Газан, Савелий, Тарталья; по четыре условия) со старыми площадками. Вопрос: держит ли новая пластина мультиединичную активность и не шумит ли она сильнее.
+The recordings come from the same acquisition setup (`setup415_v2510`), but address different questions.
 
-Считается не «ритм коры», а отношение сигнала к шуму в высокочастотной полосе:
+### 1. New Graphene Electrodes
 
-- **MUA** — полоса 300–6000 Гц, RMS в микровольтах;
-- **шум** — от 6500 Гц до почти Найквиста, тоже RMS;
-- **SNR** = RMS<sub>MUA</sub> / RMS<sub>шума</sub>.
+This analysis compares new electrode arrays (rats Gazan, Saveliy, and Tartaglia; four conditions each) with older arrays. The question is whether the new arrays capture multi-unit activity without introducing more noise.
 
-По рабочим каналам CH1–CH8 (минус `bad_channels`) берутся среднее и SD. CH9–CH17 в этих записях почти всегда выключены: вторая гребёнка / референс.
+Rather than cortical rhythms, this analysis measures the signal-to-noise ratio in the high-frequency range:
 
-Каталог: 15 строк. Три строки со старыми пластинами (8ЭМ, 10ЭМ, 13ЭМ) пути не имеют.
+- **MUA** — 300–6000 Hz band, RMS in microvolts;
+- **Noise** — from 6500 Hz to just below the Nyquist frequency, also measured as RMS;
+- **SNR** = RMS<sub>MUA</sub> / RMS<sub>noise</sub>.
 
-### 2. Молодые и старые крысы
+The mean and SD are computed across usable channels CH1–CH8, excluding `bad_channels`. CH9–CH17 are almost always disabled in these recordings: they belong to the second connector or the reference.
 
-Сравнение LFP молодых и старых животных в день имплантации (день 1) и примерно через месяц (день 28). Это переписанный дипломный черновик: в ноутбуке смешаны несколько несовместимых пайплайнов, пакет оставляет один устойчивый LFP-вариант.
+The catalog contains 15 rows. Three rows for older arrays (8ЭМ, 10ЭМ, 13ЭМ) have no recording paths.
 
-После выброса плохих каналов:
+### 2. Young and Old Rats
 
-1. downsample до 500 Гц;
-2. полоса 0.1–200 Гц, notch 50/60 Гц и гармоники;
-3. средний референс (CAR);
-4. RMS по каналам;
-5. спектр мощности 1–45 Гц, нормированный на интеграл по частоте (доля мощности, а не абсолютные вольты);
-6. относительные ритмы: delta 1–4, theta 4–8, alpha 8–13, beta 13–30, gamma 30–100 Гц.
+This analysis compares LFPs from young and old animals on the implantation day (day 1) and approximately one month later (day 28). It is a rewrite of a thesis draft: the original notebook mixed several incompatible pipelines, while the package retains one consistent LFP pipeline.
 
-Так сравнивают форму спектра между возрастами и днями, а не «у кого усилитель громче». Каталог: 25 записей, не у всех животных есть оба дня. Плохие каналы уже размечены вручную — код им следует.
+After excluding bad channels, the pipeline performs:
 
-### 3. Самки и самцы: какие каналы выбросить
+1. Downsampling to 500 Hz;
+2. Band-pass filtering at 0.1–200 Hz, with notch filters at 50/60 Hz and their harmonics;
+3. Common average referencing (CAR);
+4. Per-channel RMS calculation;
+5. Power spectral density estimation over 1–45 Hz, normalized by its frequency integral (relative power rather than absolute voltage-based values);
+6. Relative band power calculation: delta 1–4, theta 4–8, alpha 8–13, beta 13–30, and gamma 30–100 Hz.
 
-Отдельная задача — понять, какой канал живой, а какой мёртвый (обрыв, высокий импеданс, плоский спектр). В черновике PSD считался для одной крысы, плюс виджет GOOD/BAD. Пакет считает **все 30 записей**.
+This compares spectral shape across age groups and recording days rather than differences in overall signal amplitude. The catalog contains 25 recordings; not every animal has recordings from both days. Bad channels have already been annotated manually, and the code respects those annotations.
 
-Таблица `электрофиз_самки.xlsx` смешанная: самки 12ЭД–17ЭД и самцы 8ЭМ–49ЭМ. QC-таблица даёт импеданс и соответствие канала дню 1 / дню 28 (у самцов часто день 1 — CH9–CH16, день 28 — CH1–CH8: та же площадка после перестановки разъёма).
+### 3. Female and Male Rats: Identifying Bad Channels
 
-Для каждого канала:
+A separate task is to distinguish functional channels from failed ones, such as those with broken connections, high impedance, or flat spectra. The draft computed PSD for a single rat and included a GOOD/BAD widget. The package processes **all 30 recordings**.
 
-- интеграл Welch PSD 1–80 Гц (µV²);
+The `электрофиз_самки.xlsx` spreadsheet contains both females (12ЭД–17ЭД) and males (8ЭМ–49ЭМ). The QC table provides impedance values and channel mappings for day 1 / day 28. For males, day 1 often uses CH9–CH16 and day 28 uses CH1–CH8: the same array after reconnecting the connector.
+
+For each channel, the pipeline computes:
+
+- Integrated Welch PSD over 1–80 Hz (µV²);
 - RMS;
-- средняя |корреляция| с остальными каналами;
-- метка GOOD/BAD: импеданс ≥ 1 (в единицах таблицы; живые обычно 0.001–0.05), либо PSD/RMS ниже 5% медианы записи, либо корреляция < 0.05.
+- Mean absolute correlation with the other channels;
+- A GOOD/BAD label: a channel is marked bad if its impedance is ≥ 1 (in the spreadsheet's units; functional channels are typically 0.001–0.05), its PSD or RMS is below 5% of the recording median, or its correlation is < 0.05.
 
-Результат пишется в `outputs/females/channel_qc_filled.xlsx`.
+Results are written to `outputs/females/channel_qc_filled.xlsx`.
 
-## Как устроена обработка одной записи
+## Processing a Single Recording
 
 ```
-строка каталога (крыса, день, путь, плохие каналы)
+catalog row (rat, day, path, bad channels)
         │
-        ├─ нет folder_name  → пропуск
-        │
-        ▼
-кэш data/cache/<путь>  или  скачивание из S3
+        ├─ missing folder_name  → skip
         │
         ▼
-Open Ephys Record Node  →  MNE Raw, CH1–CH17, 30 кГц
+cache at data/cache/<path>  or  download from S3
         │
         ▼
-выкинуть bad_channels (и оставить только целевые каналы анализа)
+Open Ephys Record Node  →  MNE Raw, CH1–CH17, 30 kHz
         │
         ▼
-фильтры / референс / метрики именно этого анализа
+exclude bad_channels (and keep only the analysis's target channels)
         │
         ▼
-строка в outputs/<анализ>/results.csv  + графики
+analysis-specific filters / referencing / metrics
+        │
+        ▼
+row in outputs/<analysis>/results.csv  + plots
 ```
 
-Ошибка на одной сессии пишется в колонку `error`, цикл идёт дальше. Масштаб АЦП по умолчанию — 0.195 µV/бит (Intan). Для дипломного LFP в конфиге оставлен старый масштаб `1e-6/20`, чтобы цифры были сравнимы с черновиком.
+If a session fails, the error is written to the `error` column and processing continues. The default ADC scale is 0.195 µV/bit (Intan). For the thesis LFP analysis, the configuration retains the original scale of `1e-6/20` so that results remain comparable with the draft.
 
-Подробности параметров: [docs/analyses.md](docs/analyses.md), [docs/pipeline.md](docs/pipeline.md), [docs/data.md](docs/data.md).
+For parameter details, see [docs/analyses.md](docs/analyses.md), [docs/pipeline.md](docs/pipeline.md), and [docs/data.md](docs/data.md).
 
-Если нет доступа к S3 и к самим записям, код считает иначе: по таблицам идёт тот же список экспериментов, но вместо Open Ephys берётся сгенерированный сигнал (`demo` или `run --synthetic`). Как только доступ есть — ключи в `.env` или файлы в `data/cache/` — `run` без `--synthetic` обрабатывает настоящие сессии, это уже не искусственный прогон.
+Without access to S3 or the recordings themselves, the code processes the same experiment list from the catalogs but uses generated signals instead of Open Ephys data (`demo` or `run --synthetic`). Once access is available—through credentials in `.env` or files in `data/cache/`—`run` without `--synthetic` processes real sessions rather than synthetic data.
 
-## Запуск
+## Getting Started
 
-Нужен Python 3.10+.
+Python 3.10+ is required.
 
 ```bash
 python -m venv .venv
@@ -94,21 +98,21 @@ pip install -e ".[openephys,dev]"
 cp .env.example .env
 ```
 
-В `.env` — endpoint, бакет и ключи S3. В репозиторий их класть нельзя. Если Record Node уже лежит в `data/cache/<folder_name>/`, ключи не нужны.
+Set the S3 endpoint, bucket, and credentials in `.env`. Never commit them to the repository. Credentials are not needed if the Record Node is already available in `data/cache/<folder_name>/`.
 
-Посмотреть план по таблицам:
+Preview the processing plan from the catalogs:
 
 ```bash
 python -m eeg_analysis plan
 ```
 
-Без доступа к записям (искусственный сигнал):
+Without access to recordings (synthetic signals):
 
 ```bash
 python -m eeg_analysis demo --limit 2
 ```
 
-С доступом к S3 или к файлам в `data/cache/` (настоящие сессии):
+With access to S3 or files in `data/cache/` (real sessions):
 
 ```bash
 python -m eeg_analysis run --analysis all
@@ -117,37 +121,40 @@ python -m eeg_analysis run --analysis age-groups
 python -m eeg_analysis run --analysis females
 ```
 
-`--limit N` — первые N строк каталога. `--synthetic` — без Open Ephys. `--drop-cache` — удалить сессию после расчёта.
+`--limit N` processes the first N catalog rows. `--synthetic` uses generated signals without Open Ephys data. `--drop-cache` deletes the cached session after processing.
 
-Результаты: `outputs/<анализ>/results.csv`, графики, для QC ещё `channel_qc_filled.xlsx`. Команды подробнее: [docs/cli.md](docs/cli.md).
+Outputs include `outputs/<analysis>/results.csv`, plots, and, for QC, `channel_qc_filled.xlsx`. For command details, see [docs/cli.md](docs/cli.md).
 
-
-## Структура репозитория
+## Repository Structure
 
 ```
-configs/                 частоты фильтров, полосы, пути к каталогам
-data/catalogs/           списки записей (csv + xlsx)
-data/cache/              скачанные сессии, не в git
-docs/                    установка, таблицы, пайплайны, CLI
-notebooks/               тонкие примеры, вызывают пакет
-outputs/                 результаты прогонов, не в git
-src/eeg_analysis/        код
-  io/                    каталоги, S3, Open Ephys → MNE
-  pipelines/             три анализа
-  metrics.py, qc.py      RMS, PSD, SNR, эвристика каналов
+configs/                 filter frequencies, bands, catalog paths
+data/catalogs/           recording catalogs (CSV + XLSX)
+data/cache/              downloaded sessions, not tracked by git
+docs/                    installation, tables, pipelines, CLI
+notebooks/               lightweight examples that call the package
+outputs/                 analysis outputs, not tracked by git
+src/eeg_analysis/        source code
+  io/                    catalogs, S3, Open Ephys → MNE
+  pipelines/             the three analyses
+  metrics.py, qc.py      RMS, PSD, SNR, channel QC heuristics
 tests/
-old_version/             исходные ноутбуки и Excel
+old_version/             original notebooks and Excel spreadsheets
 ```
 
-| Каталог | Анализ | Записей с путём |
+| Catalog | Analysis | Recordings with paths |
 | --- | --- | --- |
-| `data/catalogs/new_electrodes.csv` | графеновые пластины | 12 из 15 |
-| `data/catalogs/age_groups.csv` | молодые / старые | 25 |
-| `data/catalogs/sex_recordings.csv` | самки и самцы | 30 |
-| `data/catalogs/channel_qc.csv` | импеданс и QC по каналам | 136 строк каналов |
+| `data/catalogs/new_electrodes.csv` | Graphene arrays | 12 of 15 |
+| `data/catalogs/age_groups.csv` | Young / old rats | 25 |
+| `data/catalogs/sex_recordings.csv` | Female and male rats | 30 |
+| `data/catalogs/channel_qc.csv` | Per-channel impedance and QC | 136 channel rows |
 
-Исходные Excel с русскими именами лежат в `old_version/data/`.
+The original Excel spreadsheets, with Russian filenames, are stored in `old_version/data/`.
 
-## Секреты и личные данные
+## Secrets and Personal Data
 
-Ключи S3 читаются **только** из окружения: `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+S3 credentials are read **only** from environment variables: `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
